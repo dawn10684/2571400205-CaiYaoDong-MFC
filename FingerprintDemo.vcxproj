@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{8A3F2C41-5B7D-4E96-9C1A-2D6E8F4B7A03}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>FingerprintDemo</RootNamespace>
+    <!-- 不写死 SDK 小版本：10.0 表示"用本机装的最新 Windows SDK"，
+         换台电脑（SDK 版本不同）也不会报找不到 SDK -->
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <!-- 工具集不写死版本：用 VS 的默认工具集。
+       VS2019/2022 解析成 v142/v143，VS2026 解析成 v145，
+       所以在别人电脑上打开不会报"找不到 v145 工具集"。 -->
+  <PropertyGroup>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+
+  <!-- ===== Debug|Win32 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <!-- ===== Release|Win32 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <!-- ===== Debug|x64 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <!-- ===== Release|x64 ===== -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props"
+            Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')"
+            Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+
+  <!-- ===== MFC 头文件与库的定位 =====
+       两套来源，自动二选一：
+       1) 老师的 VS 装了「C++ MFC 生成工具」组件 -> 直接用系统的，不需要额外文件；
+       2) 没装（本机就是这样）-> 用工程自带的 third_party\mfc。
+       这样别人拿到工程，装没装 MFC 都能编译。 -->
+  <PropertyGroup>
+    <MfcPlatformDir Condition="'$(Platform)'=='Win32'">x86</MfcPlatformDir>
+    <MfcPlatformDir Condition="'$(Platform)'!='Win32'">$(Platform)</MfcPlatformDir>
+
+    <_SysMfcRoot>$(VCToolsInstallDir)atlmfc\</_SysMfcRoot>
+    <_SysMfcLib>$(_SysMfcRoot)lib\$(MfcPlatformDir)\</_SysMfcLib>
+    <_SysMfcInc>$(_SysMfcRoot)include\</_SysMfcInc>
+
+    <!-- 系统里有 MFC 静态库就认为装了组件（uafxcw.lib 是 Release 静态 MFC） -->
+    <_UseSysMfc Condition="Exists('$(_SysMfcLib)uafxcw.lib')">true</_UseSysMfc>
+    <_UseSysMfc Condition="'$(_UseSysMfc)'==''">false</_UseSysMfc>
+
+    <MfcInclude Condition="'$(_UseSysMfc)'=='true'">$(_SysMfcInc)</MfcInclude>
+    <MfcInclude Condition="'$(_UseSysMfc)'=='false'">$(ProjectDir)third_party\mfc\include\</MfcInclude>
+
+    <!-- 注意：末尾必须带反斜杠，下面的 Exists() 是直接做字符串拼接的 -->
+    <MfcLib Condition="'$(_UseSysMfc)'=='true'">$(_SysMfcLib)</MfcLib>
+    <MfcLib Condition="'$(_UseSysMfc)'=='false'">$(ProjectDir)third_party\mfc\lib\$(MfcPlatformDir)\</MfcLib>
+
+    <!-- MSBuild 会检查 $(ATL_KeyFile) 是否存在，不存在就报 MSB8041
+         「此项目需要 ATL 库」。把它指到我们实际会用的库目录，
+         即使电脑没装 MFC/ATL 组件也能正常编译。 -->
+    <ATL_KeyFile>$(MfcLib)atls.lib</ATL_KeyFile>
+    <MFC_KeyFile>$(MfcLib)uafxcw.lib</MFC_KeyFile>
+
+    <!-- 有 Debug 版 MFC 库(uafcwd.lib)就用 Debug 版，没有就退回 Release 版 -->
+    <_HasMfcDebugLib Condition="Exists('$(MfcLib)uafcwd.lib')">true</_HasMfcDebugLib>
+    <_HasMfcDebugLib Condition="'$(_HasMfcDebugLib)'==''">false</_HasMfcDebugLib>
+  </PropertyGroup>
+
+  <!-- 输出目录：Debug 和 Release 分开放，方便找 exe -->
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(Platform)\$(Configuration)\obj\</IntDir>
+  </PropertyGroup>
+
+  <!-- ===== 编译选项：四个配置共用 ===== -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(MfcInclude);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- 静态链接 MFC 必须配 /MT 静态 CRT，不能用 VS 默认的 /MD。
+           Debug 配置：有 uafcwd.lib 就 /MTd；没有（精简发布）就退回 /MT。 -->
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug' and '$(_HasMfcDebugLib)'=='true'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug' and '$(_HasMfcDebugLib)'=='false'">MultiThreaded</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreaded</RuntimeLibrary>
+      <!-- 让源码里的中文注释正常参与编译，不再报 C4819 -->
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(MfcLib);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <!-- MFC 静态库导出的入口是 Unicode 版 wWinMain，不指定就会找不到 WinMain -->
+      <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+      <!-- 本地 MFC 目录不会被自动搜索到，这两个库要写明 -->
+      <AdditionalDependencies Condition="'$(Configuration)'=='Debug' and '$(_HasMfcDebugLib)'=='true'">uafxcwd.lib;atls.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies Condition="'$(Configuration)'=='Debug' and '$(_HasMfcDebugLib)'=='false'">uafxcw.lib;atls.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies Condition="'$(Configuration)'=='Release'">uafxcw.lib;atls.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <!-- atls.lib 没带 PDB，屏蔽这条无害警告 -->
+      <AdditionalOptions>/IGNORE:4099 %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+    <Manifest>
+      <EnableDpiAwareness>false</EnableDpiAwareness>
+    </Manifest>
+    <ResourceCompile>
+      <Culture>0x0804</Culture>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(MfcInclude);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+
+  <!-- Release 打开优化（库依赖已在上面按配置分开写好） -->
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <!-- ===== 源文件 ===== -->
+  <ItemGroup>
+    <ClInclude Include="framework.h" />
+    <ClInclude Include="FingerprintDemo.h" />
+    <ClInclude Include="FingerProtocol.h" />
+    <ClInclude Include="SerialPort.h" />
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="Resource.h" />
+    <ClInclude Include="targetver.h" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClCompile Include="FingerprintDemo.cpp" />
+    <ClCompile Include="FingerProtocol.cpp" />
+    <ClCompile Include="SerialPort.cpp" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ResourceCompile Include="FingerprintDemo.rc" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Image Include="res\fingerprint.bmp" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>

@@ -1,0 +1,55 @@
+# ===== Visual Studio 构建产物 =====
+# 开头 / 表示只匹配项目根目录，避免吃掉 third_party/mfc/lib/x64 这类同名子目录
+/x64/Debug/
+/x64/Win32/
+/Debug/
+/Release/
+/Win32/
+/x64/*/obj/
+*.pdb
+*.ilk
+*.obj
+*.idb
+*.iobj
+*.ipdb
+*.tlog
+*.lastbuildstate
+*.res
+*.exp
+*.pch
+*.sbr
+*.bsc
+
+# 单独放行 Release 版 exe：老师不装 VS 也能直接双击运行
+!/x64/Release/FingerprintDemo.exe
+
+# ===== VS 缓存与用户设置 =====
+.vs/
+*.aps
+*.aps.bak
+*.vcxproj.user
+*.suo
+*.user
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+
+# ===== 体积过大的 MFC 静态库（85MB，网络推不上去）=====
+# 工程里保留了完整的 MFC/ATL 头文件，所以：
+#   · 老师装了「C++ MFC 生成工具」组件 -> 直接用系统自带的库，能编译
+#   · 没装 -> 工程根目录的 x64/Release/FingerprintDemo.exe 可直接运行验证
+third_party/mfc/lib/
+
+# ===== 只编译 x64，32 位库用不上 =====
+third_party/mfc/lib/x86/
+
+# ===== 与本作业无关的文件 =====
+readme.txt
+make_fingerprint.py
+screenshot.png
+
+# ===== 系统文件 =====
+Thumbs.db
+desktop.ini
+.DS_Store

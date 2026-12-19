@@ -1,0 +1,88 @@
+﻿// Microsoft Visual C++ generated resource script.
+//
+#pragma code_page(65001)
+
+#include "Resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+#include "winres.h"
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// 中文(简体) resources
+//
+// 说明：下面所有坐标用的是“对话框单位 (DLU)”，
+//       横向 1 DLU ≈ 1/4 个字符宽，纵向 1 DLU ≈ 1/8 个字符高。
+//       改坐标只能靠手调，调完用 VS 的设计器看一眼更直观（见教程）。
+//
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_CHS)
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_FINGERPRINT_DIALOG DIALOGEX 0, 0, 392, 310
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "AS508 Sensor"
+FONT 9, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    // ---------------- 左上：硬件信息分组框 ----------------
+    GROUPBOX        "Hardware Information",IDC_GROUP_HWINFO,7,7,150,62
+    LTEXT           "Fingerprint Volume:",IDC_STATIC,13,19,76,8
+    LTEXT           "300",IDC_STATIC_FPVOL,91,19,52,8
+    LTEXT           "Baud Rate:",IDC_STATIC,13,30,76,8
+    LTEXT           "115200",IDC_STATIC_BAUDRATE,91,30,52,8
+    LTEXT           "Packet Size (Byte):",IDC_STATIC,13,41,76,8
+    LTEXT           "256",IDC_STATIC_PACKETSIZE,91,41,52,8
+    LTEXT           "Security Level:",IDC_STATIC,13,52,76,8
+    LTEXT           "3",IDC_STATIC_SECLEVEL,91,52,52,8
+
+    // ---------------- 中部：指纹图像显示区 ----------------
+    // SS_OWNERDRAW 表示“这个控件我自己画”，
+    // 画图动作在 OnDrawItem() 里完成（见 FingerprintDemo.cpp 第六节）
+    CONTROL         "",IDC_IMG,"Static",SS_OWNERDRAW,165,7,108,120
+
+    // ---------------- 右上：四个操作按钮 ----------------
+    PUSHBUTTON      "Open Device",IDC_BTN_OPEN,280,7,102,18
+    PUSHBUTTON      "Close Device",IDC_BTN_CLOSE,280,29,102,18
+    PUSHBUTTON      "Get Image",IDC_BTN_GETIMAGE,280,51,102,18
+    PUSHBUTTON      "Up Image",IDC_BTN_UPIMAGE,280,73,102,18
+
+    // ---------------- 参数行：标签 ----------------
+    LTEXT           "Port",IDC_STATIC,7,134,40,8
+    LTEXT           "Baud Rate",IDC_STATIC_LAB_BAUD,87,134,54,8
+    LTEXT           "Packet Size (Byte)",IDC_STATIC_LAB_PACKET,151,134,68,8
+    LTEXT           "Security Level",IDC_STATIC_LAB_LEVEL,225,134,54,8
+
+    // ---------------- 参数行：下拉框 ----------------
+    // Port 给得宽一些，因为要显示 "COM7 (USB)" 这种带类型标注的名字
+    COMBOBOX        IDC_CMB_PORT,7,144,76,140,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_CMB_BAUD,87,144,60,140,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_CMB_PACKET,151,144,70,140,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_CMB_LEVEL,225,144,48,140,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+    // ---------------- 日志列表：两列（Time / Message）----------------
+    CONTROL         "",IDC_LIST_LOG,"SysListView32",
+                    LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,
+                    7,168,378,112
+
+    // ---------------- 底部按钮 ----------------
+    DEFPUSHBUTTON   "OK",IDOK,276,290,52,16
+    PUSHBUTTON      "Cancel",IDCANCEL,332,290,52,16
+END
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+// 用 Python 脚本 (make_fingerprint.py) 生成的一张指纹图，
+// 放在工程目录的 res\fingerprint.bmp
+//
+
+IDR_FINGERPRINT         BITMAP          "res\\fingerprint.bmp"
+
+#endif    // 中文(简体) resources
+/////////////////////////////////////////////////////////////////////////////
